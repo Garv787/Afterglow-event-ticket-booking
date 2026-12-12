@@ -1,6 +1,8 @@
 node_modules/
 backend/dist/
 frontend/dist/
+playwright-report/
+test-results/
 .env
 *.log
 .DS_Store

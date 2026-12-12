@@ -1,0 +1,16 @@
+.checkout-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(4,3,12,.78);backdrop-filter:blur(12px);overflow-y:auto}
+.checkout-dialog{position:relative;width:min(100%,520px);max-height:calc(100vh - 40px);overflow-y:auto;padding:clamp(25px,6vw,42px);border:1px solid rgba(202,153,255,.35);border-radius:20px;background:linear-gradient(145deg,#1a1530,#100d20 75%);box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.checkout-dialog h2{margin:12px 35px 8px 0;font:600 clamp(26px,5vw,34px)/1.15 'Space Grotesk';letter-spacing:-1px}
+.checkout-event-name{margin:0 0 22px;color:#cbb8e6;font-size:14px;line-height:1.5}
+.checkout-close{position:absolute;top:20px;right:20px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#211a37;color:#fff;font-size:24px;line-height:1}
+.checkout-details{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.checkout-details>div{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:15px 16px;border-bottom:1px solid var(--line)}
+.checkout-details>div:last-child{border-bottom:0}
+.checkout-details span{flex-shrink:0;color:#a59bb8;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.checkout-details b{text-align:right;color:#f5efff;font-size:12px;line-height:1.5}
+.checkout-details .checkout-total b{font:700 20px 'Space Grotesk';color:#d2a1ff}
+.checkout-payment-note{margin:18px 0 0;padding:12px 14px;border:1px solid rgba(205,162,255,.16);border-radius:9px;background:rgba(188,125,255,.06);color:#c8bad8;font-size:11px;line-height:1.6}
+.checkout-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}
+.checkout-back-btn{padding:12px 18px;border:1px solid rgba(255,255,255,.2);border-radius:30px;background:transparent;color:#eee7f7;font-size:12px}
+.checkout-dialog button:focus-visible{outline:3px solid #d0a0ff;outline-offset:3px}
+@media(max-width:520px){.checkout-backdrop{padding:12px;align-items:center}.checkout-dialog{max-height:calc(100dvh - 24px);padding:26px 20px;border-radius:16px}.checkout-actions{flex-direction:column-reverse}.checkout-actions button{width:100%}.checkout-details>div{gap:10px;padding:13px}.checkout-details b{max-width:68%}}

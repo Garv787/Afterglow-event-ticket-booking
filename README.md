@@ -11,7 +11,7 @@ A full-stack event discovery and ticket booking application built for the Incuby
 - Authentication: JWT and bcryptjs
 - Hosting target: one Render web service; Supabase hosts PostgreSQL
 
-No Docker, Prisma, Zod or separate test framework is included in this starter. See `docs/TEST-CASES.md` for the planned test inventory. The Incubyte assessment requires a test-first workflow and test report, so those cases must be executed and reported before final submission.
+No Docker, Prisma or Zod is included. Playwright covers selected browser workflows; see `tests/e2e/afterglow.spec.ts` for the current automated coverage and `docs/TEST-CASES.md` for the full planned test inventory. Record actual outcomes in a test report before final submission.
 
 ## Features included
 
@@ -120,6 +120,18 @@ frontend/
 ## Test plan
 
 Read `docs/TEST-CASES.md` before testing a feature. It covers authentication, role access, event validation/search, booking, cancellation, concurrency, frontend workflows, deployment and security. The test inventory is not an executed test report. Record actual outcomes and evidence; do not claim unrun cases passed.
+
+### Playwright browser tests
+
+The end-to-end suite mocks API responses so it can test frontend behavior without connecting to Supabase or changing database records. Install the project dependencies and Chromium once, then run the suite:
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Playwright configuration starts the frontend development server on port 3001. Current execution results are recorded in `docs/PLAYWRIGHT-REPORT.md`; the report covers only the cases listed there.
 
 ## My AI Usage
 
