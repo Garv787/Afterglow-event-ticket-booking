@@ -1,161 +1,257 @@
 # Afterglow — Event Ticket Booking System
 
-A full-stack event discovery and ticket booking application built for the Incubyte Event Ticket Booking System assessment. The UI takes inspiration from the supplied concert/event references: dark cinematic photography, violet gradients, event cards, category discovery and a focused event-detail/checkout flow. It is an original implementation, not a copy of the reference designs.
+Afterglow is a full-stack event discovery and ticket booking application built for the Incubyte Event Ticket Booking System assessment. It provides a cinematic, dark-themed interface for discovering concerts, sports, theatre, festivals and other live experiences, then booking and managing tickets.
 
-## Stack
+**Live application:** https://afterglow-event-booking-oupc.onrender.com  
+**Source code:** https://github.com/Garv787/Afterglow-event-ticket-booking
 
-- Backend: Node.js, TypeScript, Express
-- Frontend: React, TypeScript, HTML5, CSS3, Tailwind CSS
-- Frontend bundling: Webpack (Vite is not used)
-- Database: Supabase PostgreSQL, accessed with the `pg` driver (no Prisma)
-- Authentication: JWT and bcryptjs
-- Hosting target: one Render web service; Supabase hosts PostgreSQL
+The interface uses an original implementation inspired by the visual direction of live-event platforms: immersive photography, violet accents, responsive event cards and focused booking flows.
 
-No Docker, Prisma or Zod is included. Playwright covers selected browser workflows; see `tests/e2e/afterglow.spec.ts` for the current automated coverage and `docs/TEST-CASES.md` for the full planned test inventory. Record actual outcomes in a test report before final submission.
+## Screenshots
 
-## Features included
+The screenshots below show the deployed application. Add the supplied screenshots to the repository under `screenshots/` using these filenames so the images render in this README:
 
-- User registration and login with JWT
-- Password hashing and role-based admin authorization
-- Upcoming event listing, text search, category/date filters and pagination
-- Event detail page with venue, schedule, description, availability and ticket price
-- Ticket quantity selection and live total calculation
-- Transactional booking with row locking to protect concurrent seat inventory
-- Booking history and owner-only cancellation with seat restoration
-- Admin event creation, editing, deletion and seat addition endpoints
-- Centralized API errors, structured server error logging, Helmet, CORS and rate limiting
-- Responsive concert-inspired React interface
-- Render health endpoint at `/api/health`
+| Screenshot | File |
+|---|---|
+| Homepage hero | `screenshots/homepage-hero.png` |
+| Event discovery and category filters | `screenshots/event-discovery.png` |
+| Event cards — first row | `screenshots/event-cards.png` |
+| Event cards — remaining events | `screenshots/event-cards-continued.png` |
+| Editorial feature section | `screenshots/feature-section.png` |
+| Category discovery section | `screenshots/category-discovery.png` |
+| Category section and footer | `screenshots/footer.png` |
 
-## Important payment limitation
+> The screenshot files must be committed to the `screenshots/` directory; the README references do not upload image files automatically.
 
-The assessment's required booking flow does not define a payment provider. The current checkout creates a confirmed booking in demo mode and explicitly reports that no payment was collected. Do not use this as a real-money ticketing system. A payment provider (for example, Razorpay or Stripe), verified payment webhooks, pending-payment state, expiry/seat-hold policy and idempotency keys must be designed before real payments are enabled.
+## Technology stack
 
-## Requirements
+- **Backend:** Node.js, TypeScript, Express
+- **Frontend:** React, TypeScript, HTML5, CSS3, Tailwind CSS
+- **Bundling and development server:** Webpack
+- **Database:** Supabase PostgreSQL, accessed through the `pg` driver and SQL queries
+- **Authentication:** JWT and bcryptjs
+- **Security and middleware:** Helmet, CORS, express-rate-limit
+- **Automated testing:** Jest, Supertest and Playwright
+- **CI/CD:** GitHub Actions
+- **Deployment:** One Render Web Service; Supabase hosts PostgreSQL
 
-- Node.js 20 or newer
-- npm
-- Supabase project with PostgreSQL access
+The project does not use Vite, Prisma, Zod or Docker.
+
+## Features
+
+- User registration and login with JWT authentication.
+- Password hashing and role-based admin authorization.
+- Event discovery with text search, category/date filters and pagination.
+- Event detail information including venue, schedule, description, availability and ticket price.
+- Ticket quantity selection and live total calculation.
+- Transactional booking with PostgreSQL row locking to protect seat inventory from concurrent bookings.
+- Booking history and owner-only cancellation with seat restoration.
+- Admin endpoints for creating, editing and deleting events and adding seats.
+- Centralized API error handling, structured server-side error logging, security headers, CORS and rate limiting.
+- Responsive interface with event imagery, category discovery and booking dialogs.
+
+## Payment limitation
+
+The current checkout is a demo booking flow. It creates a confirmed booking but does not collect money or integrate a payment gateway. This application must not be used to process real payments. Before enabling real-money ticket sales, integrate a payment provider, verified payment webhooks, a pending-payment state, an expiry/seat-hold policy and idempotency protection.
+
+## Prerequisites
+
+- Node.js 20 or newer (Node.js 22 is used in CI).
+- npm.
+- A Supabase project with PostgreSQL enabled.
 
 ## Local setup
 
-1. Create a Supabase project and open its SQL Editor.
-2. Run `backend/sql/schema.sql`.
-3. Optionally run `backend/sql/seed.sql` to add sample upcoming events.
-4. Copy `.env.example` to `.env` and set `DATABASE_URL`, `JWT_SECRET`, `PORT`, `NODE_ENV` and `CLIENT_ORIGIN`.
-5. Use the Supabase PostgreSQL connection string. Prefer the direct connection when the host supports it; use the Supabase pooler connection if your deployment/network requires it. Keep the password and JWT secret private.
-6. Install dependencies: `npm install`.
-7. Build: `npm run build`.
-8. Start: `npm start`.
-9. Open `http://localhost:10000` (or the configured port).
+1. Clone the repository and open the project root:
+   ```bash
+   git clone https://github.com/Garv787/Afterglow-event-ticket-booking.git
+   cd Afterglow-event-ticket-booking
+   ```
+2. Create a Supabase project.
+3. In the Supabase SQL Editor, execute `backend/sql/schema.sql`.
+4. Optionally execute `backend/sql/seed.sql` to insert the sample events.
+5. Copy `.env.example` to `.env` and fill in the values:
+   ```env
+   DATABASE_URL=your_supabase_postgresql_connection_string
+   JWT_SECRET=replace_with_a_long_random_secret_at_least_32_characters
+   PORT=10000
+   NODE_ENV=development
+   CLIENT_ORIGIN=http://localhost:3001
+   ```
+   Use the Supabase connection string appropriate for your environment. The transaction pooler is generally suitable for hosted application connections; follow the connection details shown in your Supabase project. Keep the database password and JWT secret private.
+6. Install dependencies:
+   ```bash
+   npm install
+   ```
+7. Start the local development processes:
+   ```bash
+   npm run dev
+   ```
+   The backend uses the configured `PORT` (10000 by default); the Webpack development server runs on port 3001.
+8. Open the local frontend URL shown by Webpack (normally `http://localhost:3001`). The production build is served by the backend after running `npm run build` and `npm start`.
 
-For local iteration, `npm run dev` starts the backend and Webpack development server. This is a local developer workflow, not a second deployed environment. The production deployment target remains a single Render service.
+Do not commit `.env`, database credentials, JWT secrets or other private configuration.
 
 ## Create an administrator
 
-Registration intentionally creates ordinary users only. After registering the account that should administer the application, run this SQL manually in Supabase SQL Editor:
+Public registration creates ordinary users only. To grant admin access, register the intended account and then run this statement in the Supabase SQL Editor, replacing the email with that account's email:
 
 ```sql
-UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+UPDATE users
+SET role = 'admin'
+WHERE email = 'your-admin-email@example.com';
 ```
 
-Log out and log back in so the newly issued JWT contains the admin role. Never expose database credentials or grant admin role through a public registration field.
+Log out and log back in so the newly issued JWT includes the updated role. Never expose database credentials or add a public admin-role registration option.
 
-## Render deployment (single production service)
+## Production deployment — Render
 
-1. Push this repository to a new GitHub repository. Ensure the first commit is dated after the assessment was received.
-2. In Render, create a Web Service connected to the repository.
-3. Build command: `npm install && npm run build`
-4. Start command: `npm start`
-5. Add environment variables: `NODE_ENV=production`, `DATABASE_URL` (Supabase connection string), `JWT_SECRET` (long random secret), and `CLIENT_ORIGIN` (the deployed Render URL). Render can generate `JWT_SECRET` for you.
-6. Set health check path to `/api/health`.
-7. Run the SQL schema and optional seed script in Supabase before using the app.
+The project is configured for one Render Web Service using the root `render.yaml` Blueprint.
 
-A `render.yaml` blueprint is included as a starting point. Review the service name and environment values before deploying. Render free-plan availability, sleep behavior and database/network limits can change; verify current plan details.
+1. Ensure the repository's `main` branch contains the current application and deployment configuration.
+2. In Render, choose **New → Blueprint**, connect the GitHub repository and select the `main` branch.
+3. Review the detected service configuration:
+   - Runtime: Node
+   - Build command: `npm ci --include=dev && npm run build`
+   - Start command: `npm start`
+   - Health check path: `/api/health`
+4. Supply the requested environment variables:
+   - `DATABASE_URL`: the Supabase PostgreSQL connection string (use the pooler connection recommended for the deployment environment).
+   - `CLIENT_ORIGIN`: the exact deployed Render origin, for example `https://your-service.onrender.com`.
+   - `JWT_SECRET`: generate a long, random secret. The Blueprint is configured to generate this value.
+   - `NODE_ENV`: `production` (set by the Blueprint).
+5. Run the schema and optional seed SQL scripts in Supabase before using the deployed app.
+6. After deployment, verify `https://your-service.onrender.com/api/health`, then test registration/login, event discovery, booking and cancellation in the browser.
+
+The Blueprint sets automatic deployment to wait for GitHub Actions checks to pass. Render's free service may spin down after inactivity, so the first request after an idle period can take longer. Check the current Render plan limits and behavior before relying on the service.
 
 ## API overview
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| POST | `/api/auth/register` | Public | Register user |
-| POST | `/api/auth/login` | Public | Login and receive JWT |
-| GET | `/api/events` | Public | Upcoming events, search/filter/pagination |
+| POST | `/api/auth/register` | Public | Register a user |
+| POST | `/api/auth/login` | Public | Login and receive a JWT |
+| GET | `/api/events` | Public | List upcoming events with search, filters and pagination |
 | GET | `/api/events/search` | Public | Search events by name, venue, category, date or price range |
-| GET | `/api/events/categories` | Public | List categories |
-| GET | `/api/events/:id` | Public | Event detail |
-| POST | `/api/events` | Admin | Create event |
-| PUT | `/api/events/:id` | Admin | Update event |
-| DELETE | `/api/events/:id` | Admin | Delete event (blocked if bookings reference it) |
+| GET | `/api/events/categories` | Public | List event categories |
+| GET | `/api/events/:id` | Public | Get event details |
+| POST | `/api/events` | Admin | Create an event |
+| PUT | `/api/events/:id` | Admin | Update an event |
+| DELETE | `/api/events/:id` | Admin | Delete an event (blocked when bookings reference it) |
 | POST | `/api/events/:id/add-seats` | Admin | Increase event capacity |
 | POST | `/api/events/:id/book` | Authenticated | Book tickets |
-| GET | `/api/bookings/me` | Authenticated | Current user's bookings |
-| POST | `/api/bookings/:id/cancel` | Booking owner | Cancel booking |
+| GET | `/api/bookings/me` | Authenticated | List the current user's bookings |
+| POST | `/api/bookings/:id/cancel` | Booking owner | Cancel a booking |
 | GET | `/api/health` | Public | Health check |
 
-Authenticated requests use `Authorization: Bearer <JWT>`.
+Authenticated API requests use `Authorization: Bearer <JWT>`.
 
-## Database and concurrency notes
+## Database and booking concurrency
 
-The booking endpoint opens a PostgreSQL transaction, locks the target event row with `SELECT ... FOR UPDATE`, validates the event date and remaining seats, decrements inventory and inserts the booking before committing. If any operation fails, the transaction rolls back. Cancellation locks the booking and event rows, checks ownership/status/event start time, marks the booking cancelled and restores seats in one transaction.
+The booking endpoint uses a PostgreSQL transaction and locks the selected event row with `SELECT ... FOR UPDATE`. It validates the event date and available seats, decrements inventory and inserts the booking before committing. If an operation fails, the transaction is rolled back.
 
-The database constraints are in `backend/sql/schema.sql`. The schema preserves the booking-time unit price and total so later event price changes do not rewrite historical bookings.
+Cancellation also runs transactionally: it verifies booking ownership and status, locks the relevant records, marks the booking cancelled and restores the seats. The schema is defined in `backend/sql/schema.sql`. Booking records preserve the unit price and total at booking time so later event price changes do not rewrite booking history.
 
 ## Project structure
 
 ```text
 backend/
-  src/config/          Environment and PostgreSQL pool
-  src/middleware/      Authentication, authorization, error handling
-  src/modules/         Auth, events and bookings routes
-  sql/                 PostgreSQL schema and sample seed data
+  src/
+    config/          Environment configuration and PostgreSQL pool
+    middleware/      Authentication, authorization and error handling
+    modules/         Auth, events and bookings routes
+  sql/               PostgreSQL schema and sample seed data
 frontend/
-  src/components/      Shared UI components
-  src/pages/           (reserved for future page extraction)
-  src/services/        API client and session helpers
-  src/styles/          Responsive theme and layout
-  webpack.config.js    Webpack build/dev configuration
- docs/                 Test-case catalogue and execution guidance
+  src/
+    components/      Shared UI components
+    pages/           Page-level components
+    services/        API client and session helpers
+    styles/          Theme and responsive layout
+  webpack.config.js  Webpack build/development configuration
+docs/                Test-case catalogue and execution reports
+tests/               API, browser and database test suites
+screenshots/         Final application screenshots (add supplied images)
+.github/workflows/   GitHub Actions CI pipeline
+render.yaml          Render Blueprint
 ```
 
-## Test plan
+## Testing
 
-Read `docs/TEST-CASES.md` before testing a feature. It covers authentication, role access, event validation/search, booking, cancellation, concurrency, frontend workflows, deployment and security. The test inventory is not an executed test report. Record actual outcomes and evidence; do not claim unrun cases passed.
+The repository has separate test layers. Their scope is different; a passing mocked test does not prove production database connectivity.
 
-### Playwright browser tests
-
-The end-to-end suite mocks API responses so it can test frontend behavior without connecting to Supabase or changing database records. Install the project dependencies and Chromium once, then run the suite:
+### Build
 
 ```bash
-npm install
+npm ci
+npm run build
+```
+
+### Backend API tests — Jest and Supertest
+
+```bash
+npm run test:api
+```
+
+The API suite contains 18 tests. It uses a mocked database adapter and does not connect to Supabase or change database records. See [README-API-TESTS.md](README-API-TESTS.md).
+
+### Frontend end-to-end tests — Playwright
+
+```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The Playwright configuration starts the frontend development server on port 3001. Current execution results are recorded in `docs/PLAYWRIGHT-REPORT.md`; the report covers only the cases listed there.
+The browser suite uses mocked API responses. The recorded run on 12 December 2026 passed 9 tests with 0 failures. It covers the event category/deep-link flow and selected booking dialog and checkout behavior. It does not test live backend or database integration.
 
-Backend HTTP tests use Jest, ts-jest and Supertest with a mocked database adapter. They do not connect to Supabase. Run them with `npm run test:api`; setup details and scope are in `README-API-TESTS.md`.
+### Real PostgreSQL integration suite
 
-Real PostgreSQL integration checks are available separately through `npm run test:db:all`. They use the configured `DATABASE_URL`, create uniquely tagged fixtures, and clean up only rows matching their exact run prefix. Review `docs/DB-INTEGRATION-TESTS.md` before using them; they create and delete temporary records in the configured database.
+```bash
+npm run test:db:all
+```
+
+This suite uses the configured `DATABASE_URL` and creates uniquely tagged temporary records that it cleans up by exact run prefix. It tests PostgreSQL connectivity, CRUD, constraints, relationships, transactions, concurrency, indexes and recovery after SQL errors. Read [docs/DB-INTEGRATION-TESTS.md](docs/DB-INTEGRATION-TESTS.md) before running it. Do not run destructive integration tests against a database containing data you need to preserve.
+
+### Test evidence
+
+- [Playwright and API test report](docs/PLAYWRIGHT-REPORT.md)
+- [Backend API test scope](README-API-TESTS.md)
+- [Database integration test instructions](docs/DB-INTEGRATION-TESTS.md)
+
+The committed Playwright/API report records 9 browser tests and 18 API tests passing in the reported local runs. The separate DB integration suite has also been run against the project's Supabase database during development; consult the latest [database integration report](docs/DB-INTEGRATION-REPORT.md) for its recorded outcome. Do not interpret these results as a fresh test run of every test on the deployed production service.
 
 ## My AI Usage
 
-Complete this section honestly before submission:
+### AI tools used
 
-- AI tools used: [list the tools actually used].
-- How they were used: [describe the actual requirements analysis, architecture discussions, code assistance, debugging and documentation support].
-- Human review: [describe what you personally inspected, changed, tested and understood].
-- Reflection: [explain what AI accelerated, where its output needed correction, and what you learned].
+- **ChatGPT (OpenAI):** Used during this assessment for requirements clarification, discussing the application architecture and implementation approach, reviewing and improving code, debugging build/API/deployment issues, planning tests, and preparing technical documentation.
+- No other AI coding assistant is listed here. Add another tool only if it was actually used on this assessment.
 
-The assessment requires AI co-author attribution for commits where AI contributed to code. Add the appropriate `Co-authored-by` trailer to each such commit, using the correct identity for the tool actually used. It also requires complete, unedited AI chat histories in the root `prompts/` folder (or public share links). Export every session used for the assessment; redact only credentials, personal information and local file paths as permitted by the assessment. Do not summarize or edit the histories.
+### How AI tools were used
 
-## Before assessment submission
+ChatGPT was used as an assistant during development rather than as a substitute for understanding or verification. I discussed the assessment requirements and project structure, asked for help reasoning about the React/Express/Supabase implementation, and used it to investigate errors and interpret test output. I also used it to plan and review the GitHub Actions workflow, Render deployment configuration, API test coverage, database integration checks and this README.
 
-- [ ] Run schema and seed scripts on Supabase.
-- [ ] Configure Render environment variables and verify `/api/health`.
-- [ ] Execute and record test cases in `docs/TEST-CASES.md` or a separate test report.
-- [ ] Verify the live UI on desktop and mobile.
-- [ ] Add screenshots to `screenshots/`.
-- [ ] Complete the truthful `My AI Usage` section.
-- [ ] Add all required AI chat exports to `prompts/`.
-- [ ] Review commit history for meaningful messages and AI co-author trailers.
-- [ ] Confirm no secrets, `.env` files or credentials are committed.
+### Human review and responsibility
+
+I made the project and technology decisions, configured the Supabase and Render deployment, reviewed the proposed changes before applying them, ran the build and test commands, inspected the deployed application in the browser, and checked the resulting behavior. AI-generated suggestions were treated as suggestions: I reviewed and adjusted them to fit the repository, ran tests where possible, and did not treat an explanation or generated test as proof that a feature worked.
+
+### Reflection
+
+AI assistance helped me move faster when exploring implementation options, tracing errors across the frontend/backend/database boundary, and organizing test and deployment work. It was most useful for explaining unfamiliar errors and proposing a structured debugging path. Its suggestions still required repository-specific checking: a proposed fix could assume a file, script, environment variable or behavior that differed from the actual code. I learned to verify suggestions against the source, run the relevant command, inspect the real browser/API/database result, and distinguish mocked test coverage from live integration evidence.
+
+### Required AI conversation history
+
+The assessment requires the complete, unedited AI chat history for every session used during the assessment to be placed in a root-level `prompts/` folder (or supplied as public share links). Export the original conversations in their native/exported format and include every relevant session. Do not replace them with summaries or reconstructed transcripts. Redact only credentials, personal information and local file paths as permitted by the assessment. This folder must be populated with the actual exports before submission; this README is not a substitute for the required history.
+
+For commits where AI contributed to code, follow the assessment's co-author attribution requirement and add the correct `Co-authored-by` trailer for the tool identity specified by the assessment. Do not invent an author identity.
+
+## Submission checklist
+
+- [ ] Confirm the repository contains the final application and deployment configuration.
+- [ ] Add the final application screenshots to `screenshots/` using the filenames listed above.
+- [ ] Confirm Supabase schema and sample seed data are set up as intended.
+- [ ] Verify the deployed Render app and `/api/health` endpoint.
+- [ ] Run the build and the relevant test suites; preserve the actual test reports.
+- [ ] Complete any additional test report required by the assessment.
+- [ ] Export every AI conversation used during the assessment and place the original, unedited exports in the root `prompts/` folder.
+- [ ] Review commit history and add required AI co-author trailers where applicable.
+- [ ] Confirm no secrets, `.env` files, passwords or private credentials are committed.
