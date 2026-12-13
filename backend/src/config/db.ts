@@ -19,7 +19,8 @@ const pool = new Pool({
       },
 
   max: 10,
-  idleTimeoutMillis: 30000,
+  min: isLocal ? 0 : 1,
+  idleTimeoutMillis: 300000,
   connectionTimeoutMillis: 10000
 });
 

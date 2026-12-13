@@ -9,10 +9,20 @@ router.get(['/','/search'],async(req,res,next)=>{try{
  const minPriceValue=minPrice===''?null:Number(minPrice), maxPriceValue=maxPrice===''?null:Number(maxPrice);
  if((minPriceValue!==null&&(!Number.isFinite(minPriceValue)||minPriceValue<0))||(maxPriceValue!==null&&(!Number.isFinite(maxPriceValue)||maxPriceValue<0)))throw new AppError(400,'Price filters must be valid non-negative numbers');
  if(minPriceValue!==null&&maxPriceValue!==null&&minPriceValue>maxPriceValue)throw new AppError(400,'Minimum price cannot exceed maximum price');
- const result=await query(`SELECT e.*, c.name AS category_name FROM events e LEFT JOIN categories c ON c.id=e.category_id WHERE e.event_date>NOW() AND ($1='' OR e.name ILIKE '%'||$1||'%' OR e.venue ILIKE '%'||$1||'%') AND ($2='' OR c.slug=$2) AND ($3='' OR e.event_date >= NULLIF($3,'')::timestamptz) AND ($4='' OR e.event_date <= NULLIF($4,'')::timestamptz) AND ($5='' OR e.ticket_price >= NULLIF($5,'')::numeric) AND ($6='' OR e.ticket_price <= NULLIF($6,'')::numeric) ORDER BY e.event_date LIMIT $7 OFFSET $8`,[search,category,from,to,minPrice,maxPrice,limit,offset]);
- res.json({success:true,events:result.rows,page,limit});
+
+ const conditions=['e.event_date>NOW()'], values:unknown[]=[];
+ const add=(value:unknown,condition:(placeholder:string)=>string)=>{values.push(value);conditions.push(condition(`$${values.length}`));};
+ if(search)add(`%${search}%`,p=>`(e.name ILIKE ${p} OR e.venue ILIKE ${p})`);
+ if(category)add(category,p=>`c.slug=${p}`);
+ if(from)add(from,p=>`e.event_date>=${p}::timestamptz`);
+ if(to)add(to,p=>`e.event_date<=${p}::timestamptz`);
+ if(minPriceValue!==null)add(minPriceValue,p=>`e.ticket_price>=${p}::numeric`);
+ if(maxPriceValue!==null)add(maxPriceValue,p=>`e.ticket_price<=${p}::numeric`);
+ values.push(limit);const limitParam=`$${values.length}`;values.push(offset);const offsetParam=`$${values.length}`;
+ const result=await query(`SELECT e.id,e.event_code,e.name,e.venue,e.event_date,e.ticket_price,e.total_seats,e.available_seats,e.image_url,c.name AS category_name,c.slug AS category_slug FROM events e LEFT JOIN categories c ON c.id=e.category_id WHERE ${conditions.join(' AND ')} ORDER BY e.event_date LIMIT ${limitParam} OFFSET ${offsetParam}`,values);
+ res.set('Cache-Control','public, max-age=15, stale-while-revalidate=45').json({success:true,events:result.rows,page,limit});
 }catch(e){next(e);}});
-router.get('/categories',async(_req,res,next)=>{try{const r=await query('SELECT id,name,slug FROM categories ORDER BY name');res.json({success:true,categories:r.rows});}catch(e){next(e);}});
+router.get('/categories',async(_req,res,next)=>{try{const r=await query('SELECT id,name,slug FROM categories ORDER BY name');res.set('Cache-Control','public, max-age=300, stale-while-revalidate=600').json({success:true,categories:r.rows});}catch(e){next(e);}});
 router.get('/:id',async(req,res,next)=>{try{const r=await query('SELECT e.*,c.name AS category_name FROM events e LEFT JOIN categories c ON c.id=e.category_id WHERE e.id=$1',[req.params.id]);if(!r.rowCount)throw new AppError(404,'Event not found');res.json({success:true,event:r.rows[0]});}catch(e){next(e);}});
 router.post('/',authenticate,adminOnly,async(req:AuthRequest,res,next)=>{try{
  const b=req.body; const required=['event_code','name','venue','event_date','ticket_price','total_seats']; for(const k of required) if(b[k]===undefined||b[k]==='') throw new AppError(400,`${k} is required`);
