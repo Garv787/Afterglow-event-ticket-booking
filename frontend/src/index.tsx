@@ -26,7 +26,124 @@ function Home({events,categories,loading,error,activeCategory,onEvent,onCategory
  </main>}
 function AuthPage({mode,onSuccess,onSwitch}:any){const[name,setName]=useState('');const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[busy,setBusy]=useState(false);const[error,setError]=useState('');async function submit(e:any){e.preventDefault();setError('');setBusy(true);try{if(mode==='register'){await api('/auth/register',{method:'POST',body:JSON.stringify({name,email,password})});setError('Account created. Please log in with your new credentials.');}else{const d=await api<any>('/auth/login',{method:'POST',body:JSON.stringify({email,password})});onSuccess(d)}}catch(e:any){setError(e.message)}finally{setBusy(false)}}return <main className="auth-page"><div className="auth-backdrop"></div><div className="auth-card"><div className="auth-symbol">✳</div><span className="eyebrow">WELCOME TO AFTERGLOW</span><h1>{mode==='login'?'Your next moment':'Join the experience'}</h1><p>{mode==='login'?'Sign in and pick up where the good times begin.':'Create an account to save your tickets and experiences.'}</p><form onSubmit={submit}>{mode==='register'&&<label>Your name<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Alex Morgan"/></label>}<label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{error&&<div className="form-message">{error}</div>}<button className="primary-btn full" disabled={busy}>{busy?'Please wait…':mode==='login'?'Log in →':'Create account →'}</button></form><div className="auth-switch">{mode==='login'?"New around here?":"Already have an account?"} <button onClick={onSwitch}>{mode==='login'?'Create account':'Log in'}</button></div><small className="secure-note">Protected sign-in · Your details stay private</small></div></main>}
 function EventPage({id,onBack,user,onLogin,notify}:any){const[event,setEvent]=useState<any>(null);const[checkoutOpen,setCheckoutOpen]=useState(false);const[qty,setQty]=useState(1);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[done,setDone]=useState<any>(null);useEffect(()=>{api<any>(`/events/${id}`).then(d=>setEvent(d.event)).catch(()=>{const e=fallback.find(x=>x.id===id);if(e)setEvent(e);else setError('This event could not be found.');})},[id]);if(!event)return <main className="loading-page">{error||'Loading event…'} <button className="text-link" onClick={onBack}>Back to events</button></main>;const date=new Date(event.event_date),total=Number(event.ticket_price)*qty;async function book(){if(!user){onLogin();return}setBusy(true);setError('');try{const d=await api<any>(`/events/${id}/book`,{method:'POST',body:JSON.stringify({tickets:qty})});setDone(d.booking);setCheckoutOpen(false);notify('Booking confirmed in demo mode. No payment was collected.')}catch(e:any){setError(e.message);setCheckoutOpen(false)}finally{setBusy(false)}}return <main className="event-detail"><button className="back-link" onClick={onBack}>← Back to discover</button><div className="detail-hero" style={{backgroundImage:`linear-gradient(90deg,rgba(7,6,18,.94),rgba(7,6,18,.35)),url(${event.image_url||fallback[0].image_url})`}}><div><span className="pill">{event.category_name||'LIVE EXPERIENCE'}</span><h1>{event.name}</h1><p>{event.description}</p><div className="detail-facts"><span>◷ {date.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · {date.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span><span>⌖ {event.venue}</span><span>₹{Number(event.ticket_price).toLocaleString('en-IN')} / ticket</span></div></div></div><div className="booking-layout"><div className="about-event"><span className="eyebrow">THE EXPERIENCE</span><h2>A moment you'll <em>remember.</em></h2><p>{event.description}</p><p>Arrive early to make the most of the experience. Please keep your booking confirmation available when you arrive at the venue.</p><div className="event-info-row"><span>EVENT CODE</span><b>{event.event_code}</b></div><div className="event-info-row"><span>AVAILABILITY</span><b>{event.available_seats} tickets remaining</b></div></div><aside className="booking-card"><span className="eyebrow">MAKE IT YOURS</span><h3>Book your tickets</h3><p>Choose how many people are joining.</p><div className="quantity"><span>Tickets</span><div><button disabled={qty<=1} onClick={()=>setQty(q=>q-1)}>−</button><b>{qty}</b><button disabled={qty>=Math.min(10,event.available_seats)} onClick={()=>setQty(q=>q+1)}>+</button></div></div><div className="price-line"><span>₹{Number(event.ticket_price).toLocaleString('en-IN')} × {qty}</span><b>₹{total.toLocaleString('en-IN')}</b></div><div className="total-line"><span>Total</span><strong>₹{total.toLocaleString('en-IN')}</strong></div>{error&&<div className="form-message">{error}</div>}{done?<div className="booking-success"><b>✓ Booking confirmed</b><span>Reference: {done.id}</span><small>Demo checkout only — no payment was taken.</small></div>:<button className="primary-btn full" onClick={()=>user?setCheckoutOpen(true):onLogin()} disabled={busy||event.available_seats<1}>{busy?'Confirming…':user?'Continue to checkout →':'Log in to book →'}</button>}<small className="secure-note">Secure booking · Payment gateway not connected</small></aside></div>{checkoutOpen&&<CheckoutDialog event={event} quantity={qty} total={total} busy={busy} onClose={()=>setCheckoutOpen(false)} onConfirm={book}/>}</main>}
-function BookingsPage({user,onLogin}:any){const[data,setData]=useState<any[]>([]);const[error,setError]=useState('');const[refresh,setRefresh]=useState(0);useEffect(()=>{if(user)api<any>('/bookings/me').then(d=>setData(d.bookings)).catch(e=>setError(e.message))},[user,refresh]);async function cancel(id:string){if(!confirm('Cancel this booking?'))return;try{await api(`/bookings/${id}/cancel`,{method:'POST'});setRefresh(x=>x+1)}catch(e:any){setError(e.message)}}if(!user)return <main className="section"><div className="empty"><h2>Your tickets live here.</h2><p>Log in to view and manage your bookings.</p><button className="primary-btn" onClick={onLogin}>Log in →</button></div></main>;return <main className="section bookings-page"><span className="eyebrow">YOUR PLANS, ALL IN ONE PLACE</span><h1>My <em>tickets.</em></h1><p className="section-sub">Your upcoming experiences and booking history.</p>{error&&<div className="form-message">{error}</div>}{data.length===0?<div className="empty">No bookings yet. Your next great night is waiting.</div>:<div className="booking-list">{data.map(b=><article className="booking-row" key={b.id}><div className="booking-thumb" style={{backgroundImage:`url(${b.image_url})`}}></div><div className="booking-main"><span className="eyebrow">{new Date(b.event_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span><h3>{b.event_name}</h3><p>{b.venue} · {b.tickets} ticket(s)</p><small>Booking ref: {b.id}</small></div><div className="booking-meta"><b>₹{Number(b.total_price).toLocaleString('en-IN')}</b><span className={`status ${b.status}`}>{b.status}</span>{b.status==='confirmed'&&new Date(b.event_date)>new Date()&&<button className="cancel-btn" onClick={()=>cancel(b.id)}>Cancel booking</button>}</div></article>)}</div>}</main>}
+function BookingsPage({ user, onLogin }: any) {
+  const [data, setData] = useState<any[]>([]);
+  const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [pendingCancel, setPendingCancel] = useState<any>(null);
+  const [cancelling, setCancelling] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      api<any>('/bookings/me')
+        .then(d => setData(d.bookings))
+        .catch(e => setError(e.message));
+    }
+  }, [user, refresh]);
+
+  async function confirmCancellation() {
+    if (!pendingCancel || cancelling) return;
+    setCancelling(true);
+    setError('');
+    try {
+      await api(`/bookings/${pendingCancel.id}/cancel`, { method: 'POST' });
+      setPendingCancel(null);
+      setRefresh(x => x + 1);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  if (!user) {
+    return (
+      <main className="section">
+        <div className="empty">
+          <h2>Your tickets live here.</h2>
+          <p>Log in to view and manage your bookings.</p>
+          <button className="primary-btn" onClick={onLogin}>Log in →</button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="section bookings-page">
+      <span className="eyebrow">YOUR PLANS, ALL IN ONE PLACE</span>
+      <h1>My <em>tickets.</em></h1>
+      <p className="section-sub">Your upcoming experiences and booking history.</p>
+
+      {error && <div className="form-message">{error}</div>}
+
+      {data.length === 0 ? (
+        <div className="empty">No bookings yet. Your next great night is waiting.</div>
+      ) : (
+        <div className="booking-list">
+          {data.map(b => (
+            <article className="booking-row" key={b.id}>
+              <div className="booking-thumb" style={{ backgroundImage: `url(${b.image_url})` }} />
+              <div className="booking-main">
+                <span className="eyebrow">
+                  {new Date(b.event_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                </span>
+                <h3>{b.event_name}</h3>
+                <p>{b.venue} · {b.tickets} ticket(s)</p>
+                <small>Booking ref: {b.id}</small>
+              </div>
+              <div className="booking-meta">
+                <b>₹{Number(b.total_price).toLocaleString('en-IN')}</b>
+                <span className={`status ${b.status}`}>{b.status}</span>
+                {b.status === 'confirmed' && new Date(b.event_date) > new Date() && (
+                  <button className="cancel-btn" onClick={() => setPendingCancel(b)}>
+                    <span>✕</span> Cancel booking
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {pendingCancel && (
+        <div className="cancel-backdrop" onMouseDown={e => {
+          if (e.target === e.currentTarget && !cancelling) setPendingCancel(null);
+        }}>
+          <section className="cancel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-description">
+            <button className="cancel-close" onClick={() => setPendingCancel(null)} disabled={cancelling} aria-label="Close dialog">×</button>
+            <div className="cancel-icon">!</div>
+            <span className="eyebrow">BOOKING MANAGEMENT</span>
+            <h2 id="cancel-title">Cancel your booking?</h2>
+            <p id="cancel-description" className="cancel-intro">
+              Are you sure you want to cancel this experience? This action cannot be undone.
+            </p>
+
+            <div className="cancel-details">
+              <div><span>EVENT</span><b>{pendingCancel.event_name}</b></div>
+              <div><span>BOOKING REFERENCE</span><b>{pendingCancel.id}</b></div>
+              <div><span>TICKETS</span><b>{pendingCancel.tickets}</b></div>
+              <div className="cancel-total">
+                <span>BOOKING VALUE</span>
+                <b>₹{Number(pendingCancel.total_price).toLocaleString('en-IN')}</b>
+              </div>
+            </div>
+
+            <p className="cancel-note">
+              Your booking will be marked as cancelled and the reserved seats will be released. This confirmation does not imply a payment refund.
+            </p>
+
+            <div className="cancel-actions">
+              <button className="keep-booking-btn" onClick={() => setPendingCancel(null)} disabled={cancelling}>Keep booking</button>
+              <button className="confirm-cancel-btn" onClick={confirmCancellation} disabled={cancelling}>
+                {cancelling ? 'Cancelling…' : 'Yes, cancel booking'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
 function AdminPage({user,categories,notify}:any){const[form,setForm]=useState<any>({event_code:'',name:'',description:'',venue:'',event_date:'',ticket_price:'',total_seats:'',category_id:'',image_url:''});const[error,setError]=useState('');const[events,setEvents]=useState<any[]>([]);const[refresh,setRefresh]=useState(0);useEffect(()=>{if(user?.role==='admin')api<any>('/events').then(d=>setEvents(d.events)).catch(e=>setError(e.message))},[user,refresh]);if(!user||user.role!=='admin')return <main className="section"><div className="empty"><h2>Admin access required</h2><p>Sign in with an administrator account to manage events.</p></div></main>;async function submit(e:any){e.preventDefault();setError('');try{await api('/events',{method:'POST',body:JSON.stringify({...form,ticket_price:Number(form.ticket_price),total_seats:Number(form.total_seats),event_date:new Date(form.event_date).toISOString()})});notify('Event created successfully.');setForm({event_code:'',name:'',description:'',venue:'',event_date:'',ticket_price:'',total_seats:'',category_id:'',image_url:''});setRefresh(x=>x+1)}catch(e:any){setError(e.message)}}async function addSeats(id:string){const value=prompt('How many additional seats should be added?');if(value===null)return;try{await api(`/events/${id}/add-seats`,{method:'POST',body:JSON.stringify({seats:Number(value)})});notify('Event capacity updated.');setRefresh(x=>x+1)}catch(e:any){setError(e.message)}}async function removeEvent(id:string){if(!confirm('Delete this event? Events with booking history cannot be deleted.'))return;try{await api(`/events/${id}`,{method:'DELETE'});notify('Event deleted.');setRefresh(x=>x+1)}catch(e:any){setError(e.message)}}async function editEvent(ev:any){const name=prompt('Event name',ev.name);if(name===null)return;const venue=prompt('Venue',ev.venue);if(venue===null)return;try{await api(`/events/${ev.id}`,{method:'PUT',body:JSON.stringify({name,venue})});notify('Event updated.');setRefresh(x=>x+1)}catch(e:any){setError(e.message)}}return <main className="section admin-page"><span className="eyebrow">CONTROL ROOM</span><h1>Manage the <em>line-up.</em></h1><p className="section-sub">Create events and manage the live event catalogue.</p>{error&&<div className="form-message">{error}</div>}<div className="admin-events">{events.map((ev:any)=><div className="admin-event-row" key={ev.id}><div><b>{ev.name}</b><small>{ev.venue} · {ev.available_seats} / {ev.total_seats} seats available</small></div><div><button onClick={()=>editEvent(ev)}>Edit</button><button onClick={()=>addSeats(ev.id)}>+ Seats</button><button className="danger-action" onClick={()=>removeEvent(ev.id)}>Delete</button></div></div>)}</div><h2 className="admin-subhead">Add a new event</h2><form className="admin-form" onSubmit={submit}>{[['event_code','Event code'],['name','Event name'],['venue','Venue'],['event_date','Date and time'],['ticket_price','Ticket price (INR)'],['total_seats','Total seats'],['image_url','Event image URL']].map(([k,l])=><label key={k}>{l}<input required value={form[k]} type={k==='event_date'?'datetime-local':'text'} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<label>Category<select value={form.category_id} onChange={e=>setForm({...form,category_id:e.target.value})}><option value="">Choose category</option>{categories.map((c:any)=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label className="wide">Description<textarea rows={4} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><button className="primary-btn">Publish event ↗</button></form></main>}
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
