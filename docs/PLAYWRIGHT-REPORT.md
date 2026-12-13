@@ -32,3 +32,13 @@ npm.cmd run test:e2e        PASS (9 tests)
 ```
 
 This report covers only the listed browser cases. It does not verify Express, PostgreSQL transactions, Supabase connectivity, authentication against a real backend, or the remaining catalogue cases.
+
+## Backend API tests
+
+| Field | Value |
+|---|---|
+| Date/time | 12 Dec 2026, 9:00 PM IST |
+| Environment | Local Jest/Supertest HTTP tests; database adapter mocked |
+| Result | 18 passed, 0 failed |
+
+`npm.cmd run test:api` passed API-001 through API-018, covering health, event listing/search and price validation, registration, login/JWT, authorization, booking request validation and mocked transaction flow. These tests do not verify SQL against PostgreSQL, Supabase connectivity, actual row locking, or real concurrency. They do not change any database records.

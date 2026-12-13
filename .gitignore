@@ -3,6 +3,7 @@ backend/dist/
 frontend/dist/
 playwright-report/
 test-results/
+coverage/
 .env
 *.log
 .DS_Store

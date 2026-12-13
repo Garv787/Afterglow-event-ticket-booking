@@ -133,6 +133,10 @@ npm run test:e2e
 
 The Playwright configuration starts the frontend development server on port 3001. Current execution results are recorded in `docs/PLAYWRIGHT-REPORT.md`; the report covers only the cases listed there.
 
+Backend HTTP tests use Jest, ts-jest and Supertest with a mocked database adapter. They do not connect to Supabase. Run them with `npm run test:api`; setup details and scope are in `README-API-TESTS.md`.
+
+Real PostgreSQL integration checks are available separately through `npm run test:db:all`. They use the configured `DATABASE_URL`, create uniquely tagged fixtures, and clean up only rows matching their exact run prefix. Review `docs/DB-INTEGRATION-TESTS.md` before using them; they create and delete temporary records in the configured database.
+
 ## My AI Usage
 
 Complete this section honestly before submission:

@@ -6,6 +6,9 @@ const router=Router();
 router.get(['/','/search'],async(req,res,next)=>{try{
  const search=String(req.query.search||'').trim(), category=String(req.query.category||'').trim(), from=String(req.query.from||''), to=String(req.query.to||''), minPrice=String(req.query.minPrice||''), maxPrice=String(req.query.maxPrice||'');
  const page=Math.max(1,Number(req.query.page)||1), limit=Math.min(24,Math.max(1,Number(req.query.limit)||12)), offset=(page-1)*limit;
+ const minPriceValue=minPrice===''?null:Number(minPrice), maxPriceValue=maxPrice===''?null:Number(maxPrice);
+ if((minPriceValue!==null&&(!Number.isFinite(minPriceValue)||minPriceValue<0))||(maxPriceValue!==null&&(!Number.isFinite(maxPriceValue)||maxPriceValue<0)))throw new AppError(400,'Price filters must be valid non-negative numbers');
+ if(minPriceValue!==null&&maxPriceValue!==null&&minPriceValue>maxPriceValue)throw new AppError(400,'Minimum price cannot exceed maximum price');
  const result=await query(`SELECT e.*, c.name AS category_name FROM events e LEFT JOIN categories c ON c.id=e.category_id WHERE e.event_date>NOW() AND ($1='' OR e.name ILIKE '%'||$1||'%' OR e.venue ILIKE '%'||$1||'%') AND ($2='' OR c.slug=$2) AND ($3='' OR e.event_date >= NULLIF($3,'')::timestamptz) AND ($4='' OR e.event_date <= NULLIF($4,'')::timestamptz) AND ($5='' OR e.ticket_price >= NULLIF($5,'')::numeric) AND ($6='' OR e.ticket_price <= NULLIF($6,'')::numeric) ORDER BY e.event_date LIMIT $7 OFFSET $8`,[search,category,from,to,minPrice,maxPrice,limit,offset]);
  res.json({success:true,events:result.rows,page,limit});
 }catch(e){next(e);}});
