@@ -67,7 +67,10 @@ describe('Afterglow backend API', () => {
       mockQuery.mockResolvedValueOnce({ rows: [futureEvent], rowCount: 1 });
       await request(app).get('/api/events/search?search=Test&category=concerts').expect(200);
       expect(mockQuery).toHaveBeenCalledTimes(1);
-      expect(mockQuery.mock.calls[0][1]).toEqual(expect.arrayContaining(['Test', 'concerts']));
+      const [sql, values] = mockQuery.mock.calls[0] as [string, unknown[]];
+      expect(sql).toContain('e.name ILIKE $1 OR e.venue ILIKE $1');
+      expect(sql).toContain('c.slug=$2');
+      expect(values).toEqual(['%Test%', 'concerts', 12, 0]);
     });
 
     test('API-005: invalid price range is rejected', async () => {
