@@ -10,7 +10,8 @@ export default defineConfig({
     ...devices['Desktop Chrome']
   },
   webServer: {
-    command: 'npm.cmd run dev:frontend',
+    // npm.cmd is Windows-specific; npm works on GitHub's Ubuntu runner and locally.
+    command: 'npm run dev:frontend',
     url: 'http://localhost:3001',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000
