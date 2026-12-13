@@ -3,7 +3,8 @@ services:
     name: afterglow-event-booking
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
