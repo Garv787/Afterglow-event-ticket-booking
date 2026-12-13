@@ -7,22 +7,6 @@ Afterglow is a full-stack event discovery and ticket booking application built f
 
 The interface uses an original implementation inspired by the visual direction of live-event platforms: immersive photography, violet accents, responsive event cards and focused booking flows.
 
-## Screenshots
-
-The screenshots below show the deployed application. Add the supplied screenshots to the repository under `screenshots/` using these filenames so the images render in this README:
-
-| Screenshot | File |
-|---|---|
-| Homepage hero | `screenshots/homepage-hero.png` |
-| Event discovery and category filters | `screenshots/event-discovery.png` |
-| Event cards — first row | `screenshots/event-cards.png` |
-| Event cards — remaining events | `screenshots/event-cards-continued.png` |
-| Editorial feature section | `screenshots/feature-section.png` |
-| Category discovery section | `screenshots/category-discovery.png` |
-| Category section and footer | `screenshots/footer.png` |
-
-> The screenshot files must be committed to the `screenshots/` directory; the README references do not upload image files automatically.
-
 ## Technology stack
 
 - **Backend:** Node.js, TypeScript, Express
@@ -224,7 +208,7 @@ The committed Playwright/API report records 9 browser tests and 18 API tests pas
 ### AI tools used
 
 - **ChatGPT (OpenAI):** Used during this assessment for requirements clarification, discussing the application architecture and implementation approach, reviewing and improving code, debugging build/API/deployment issues, planning tests, and preparing technical documentation.
-- No other AI coding assistant is listed here. Add another tool only if it was actually used on this assessment.
+- No other AI coding assistant is used.
 
 ### How AI tools were used
 
@@ -255,3 +239,19 @@ For commits where AI contributed to code, follow the assessment's co-author attr
 - [ ] Export every AI conversation used during the assessment and place the original, unedited exports in the root `prompts/` folder.
 - [ ] Review commit history and add required AI co-author trailers where applicable.
 - [ ] Confirm no secrets, `.env` files, passwords or private credentials are committed.
+
+## Screenshots
+
+The screenshots below show the deployed application.
+<img width="958" height="480" alt="Screenshot 2026-12-13 180020" src="https://github.com/user-attachments/assets/3e7ea160-3a35-4d1b-b4d9-c5ecc510feee" />
+<img width="946" height="410" alt="Screenshot 2026-12-13 180051" src="https://github.com/user-attachments/assets/e1299853-e1d9-48c8-9ab9-581b992433d2" />
+<img width="948" height="413" alt="Screenshot 2026-12-13 180121" src="https://github.com/user-attachments/assets/92d06b64-fa53-468e-9d0d-7dd7c48ca456" />
+<img width="959" height="474" alt="image" src="https://github.com/user-attachments/assets/41865ec8-a081-4fea-b032-dc8266861cfa" />
+<img width="948" height="475" alt="image" src="https://github.com/user-attachments/assets/5bd37a5a-e805-442c-8163-8d95558674ab" />
+<img width="947" height="471" alt="image" src="https://github.com/user-attachments/assets/0a8a4b22-9883-42dd-a50f-c9d272ce8170" />
+<img width="947" height="416" alt="Screenshot 2026-12-13 180134" src="https://github.com/user-attachments/assets/c4ce24be-5f36-41c2-a49c-16b4e08404e4" />
+<img width="947" height="351" alt="Screenshot 2026-12-13 180151" src="https://github.com/user-attachments/assets/d462468e-d395-4722-9344-e6c5e91875c9" />
+<img width="947" height="414" alt="Screenshot 2026-12-13 180204" src="https://github.com/user-attachments/assets/f38153f8-75bc-4e56-88bb-d071769e50f1" />
+<img width="946" height="413" alt="image" src="https://github.com/user-attachments/assets/8e2dc3f4-965e-4a7d-ad3a-d99d811b2119" />
+<img width="946" height="478" alt="image" src="https://github.com/user-attachments/assets/b8c26d5e-2e12-4fba-b83b-4675a8ea05e5" />
+<img width="947" height="476" alt="image" src="https://github.com/user-attachments/assets/349dbffb-596d-4254-8790-c963487f8ccf" />
