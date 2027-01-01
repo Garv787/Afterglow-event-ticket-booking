@@ -203,42 +203,6 @@ This suite uses the configured `DATABASE_URL` and creates uniquely tagged tempor
 
 The committed Playwright/API report records 9 browser tests and 18 API tests passing in the reported local runs. The separate DB integration suite has also been run against the project's Supabase database during development; consult the latest [database integration report](docs/DB-INTEGRATION-REPORT.md) for its recorded outcome. Do not interpret these results as a fresh test run of every test on the deployed production service.
 
-## My AI Usage
-
-### AI tools used
-
-- **ChatGPT (OpenAI):** Used during this assessment for requirements clarification, discussing the application architecture and implementation approach, reviewing and improving code, debugging build/API/deployment issues, planning tests, and preparing technical documentation.
-- No other AI coding assistant is used.
-
-### How AI tools were used
-
-ChatGPT was used as an assistant during development rather than as a substitute for understanding or verification. I discussed the assessment requirements and project structure, asked for help reasoning about the React/Express/Supabase implementation, and used it to investigate errors and interpret test output. I also used it to plan and review the GitHub Actions workflow, Render deployment configuration, API test coverage, database integration checks and this README.
-
-### Human review and responsibility
-
-I made the project and technology decisions, configured the Supabase and Render deployment, reviewed the proposed changes before applying them, ran the build and test commands, inspected the deployed application in the browser, and checked the resulting behavior. AI-generated suggestions were treated as suggestions: I reviewed and adjusted them to fit the repository, ran tests where possible, and did not treat an explanation or generated test as proof that a feature worked.
-
-### Reflection
-
-AI assistance helped me move faster when exploring implementation options, tracing errors across the frontend/backend/database boundary, and organizing test and deployment work. It was most useful for explaining unfamiliar errors and proposing a structured debugging path. Its suggestions still required repository-specific checking: a proposed fix could assume a file, script, environment variable or behavior that differed from the actual code. I learned to verify suggestions against the source, run the relevant command, inspect the real browser/API/database result, and distinguish mocked test coverage from live integration evidence.
-
-### Required AI conversation history
-
-The assessment requires the complete, unedited AI chat history for every session used during the assessment to be placed in a root-level `prompts/` folder (or supplied as public share links). Export the original conversations in their native/exported format and include every relevant session. Do not replace them with summaries or reconstructed transcripts. Redact only credentials, personal information and local file paths as permitted by the assessment. This folder must be populated with the actual exports before submission; this README is not a substitute for the required history.
-
-For commits where AI contributed to code, follow the assessment's co-author attribution requirement and add the correct `Co-authored-by` trailer for the tool identity specified by the assessment. Do not invent an author identity.
-
-## Submission checklist
-
-- [ ] Confirm the repository contains the final application and deployment configuration.
-- [ ] Add the final application screenshots to `screenshots/` using the filenames listed above.
-- [ ] Confirm Supabase schema and sample seed data are set up as intended.
-- [ ] Verify the deployed Render app and `/api/health` endpoint.
-- [ ] Run the build and the relevant test suites; preserve the actual test reports.
-- [ ] Complete any additional test report required by the assessment.
-- [ ] Export every AI conversation used during the assessment and place the original, unedited exports in the root `prompts/` folder.
-- [ ] Review commit history and add required AI co-author trailers where applicable.
-- [ ] Confirm no secrets, `.env` files, passwords or private credentials are committed.
 
 ## Screenshots
 
